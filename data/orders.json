@@ -1,0 +1,81 @@
+[
+  {
+    "id": "ORD-10432",
+    "customer": "Jordan Rivera",
+    "email": "jordan.rivera@example.com",
+    "placed_at": "2026-07-09",
+    "status": "shipped",
+    "carrier": "UPS",
+    "tracking": "1Z999AA10123456784",
+    "estimated_delivery": "2026-07-14",
+    "items": [
+      { "sku": "SKU-ACS-201", "name": "AeroStride Running Shoe", "qty": 1, "price": 129.0 }
+    ],
+    "total": 129.0,
+    "shipping_address": "220 Market St, San Francisco, CA 94105"
+  },
+  {
+    "id": "ORD-10455",
+    "customer": "Priya Nair",
+    "email": "priya.nair@example.com",
+    "placed_at": "2026-07-11",
+    "status": "processing",
+    "carrier": null,
+    "tracking": null,
+    "estimated_delivery": "2026-07-17",
+    "items": [
+      { "sku": "SKU-AUD-118", "name": "PulseBuds Pro Earbuds", "qty": 1, "price": 149.0 },
+      { "sku": "SKU-ACC-045", "name": "FastCharge USB-C Adapter", "qty": 2, "price": 19.0 }
+    ],
+    "total": 187.0,
+    "shipping_address": "48 Camden High St, London NW1 0LT"
+  },
+  {
+    "id": "ORD-10390",
+    "customer": "Marcus Bell",
+    "email": "marcus.bell@example.com",
+    "placed_at": "2026-07-05",
+    "status": "delivered",
+    "carrier": "FedEx",
+    "tracking": "7749 1234 5678",
+    "estimated_delivery": "2026-07-08",
+    "delivered_at": "2026-07-08",
+    "items": [
+      { "sku": "SKU-HOM-330", "name": "AuraGlow Smart Lamp", "qty": 1, "price": 89.0 }
+    ],
+    "total": 89.0,
+    "shipping_address": "1400 Pearl St, Boulder, CO 80302"
+  },
+  {
+    "id": "ORD-10501",
+    "customer": "Sofia Alvarez",
+    "email": "sofia.alvarez@example.com",
+    "placed_at": "2026-07-12",
+    "status": "out_for_delivery",
+    "carrier": "DHL",
+    "tracking": "JD0002000123456789",
+    "estimated_delivery": "2026-07-12",
+    "items": [
+      { "sku": "SKU-BAG-072", "name": "Trailhead 30L Backpack", "qty": 1, "price": 110.0 },
+      { "sku": "SKU-ACS-201", "name": "AeroStride Running Shoe", "qty": 1, "price": 129.0 }
+    ],
+    "total": 239.0,
+    "shipping_address": "77 Rua Augusta, Lisbon 1100-053"
+  },
+  {
+    "id": "ORD-10288",
+    "customer": "Kenji Watanabe",
+    "email": "kenji.watanabe@example.com",
+    "placed_at": "2026-06-30",
+    "status": "cancelled",
+    "carrier": null,
+    "tracking": null,
+    "estimated_delivery": null,
+    "cancelled_reason": "Customer requested cancellation",
+    "items": [
+      { "sku": "SKU-AUD-118", "name": "PulseBuds Pro Earbuds", "qty": 1, "price": 149.0 }
+    ],
+    "total": 149.0,
+    "shipping_address": "3-2-1 Shibuya, Tokyo 150-0002"
+  }
+]

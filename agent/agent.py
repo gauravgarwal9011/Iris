@@ -65,14 +65,21 @@ async def entrypoint(ctx: JobContext) -> None:
     #    pal_id is the pipeline/behaviour config (formerly "persona_id"). pal_id
     #    is optional — omit it and the plugin uses a stock PAL already set up for
     #    LiveKit echo mode, so a face_id is all you need to get running.
-    avatar_kwargs: dict[str, str] = {"avatar_participant_name": "Iris"}
-    if os.getenv("TAVUS_FACE_ID"):
-        avatar_kwargs["face_id"] = os.environ["TAVUS_FACE_ID"]
-    if os.getenv("TAVUS_PAL_ID"):
-        avatar_kwargs["pal_id"] = os.environ["TAVUS_PAL_ID"]
-    avatar = tavus.AvatarSession(**avatar_kwargs)
-    await avatar.start(session, room=ctx.room)
-    await avatar.wait_for_join()
+    #
+    #    Skip the avatar in `console` mode: that's a local, mic-only loop with a
+    #    mock room and no real participant, so the avatar's data-stream output has
+    #    nothing to attach to. Console runs Iris voice-only, which is its purpose.
+    if ctx.is_fake_job():
+        logger.info("console mode — running Iris voice-only (no Tavus avatar)")
+    else:
+        avatar_kwargs: dict[str, str] = {"avatar_participant_name": "Iris"}
+        if os.getenv("TAVUS_FACE_ID"):
+            avatar_kwargs["face_id"] = os.environ["TAVUS_FACE_ID"]
+        if os.getenv("TAVUS_PAL_ID"):
+            avatar_kwargs["pal_id"] = os.environ["TAVUS_PAL_ID"]
+        avatar = tavus.AvatarSession(**avatar_kwargs)
+        await avatar.start(session, room=ctx.room)
+        await avatar.wait_for_join()
 
     # 2) Start the agent. video_input=True feeds camera/screen frames to Gemini;
     #    the agent's audio is routed to the Tavus worker, which publishes the

@@ -1,0 +1,82 @@
+[
+  {
+    "sku": "SKU-ACS-201",
+    "name": "AeroStride Running Shoe",
+    "description": "Lightweight neutral running shoe with a breathable engineered-mesh upper and responsive foam midsole. Best for daily road running.",
+    "price": 129.0,
+    "currency": "USD",
+    "stock": 42,
+    "attributes": {
+      "color": "Cobalt Blue",
+      "sizes": ["7", "8", "9", "10", "11", "12"],
+      "category": "Footwear",
+      "weight_g": 250
+    }
+  },
+  {
+    "sku": "SKU-AUD-118",
+    "name": "PulseBuds Pro Earbuds",
+    "description": "Wireless noise-cancelling earbuds with 30-hour battery life, USB-C charging case, and IPX4 sweat resistance.",
+    "price": 149.0,
+    "currency": "USD",
+    "stock": 0,
+    "attributes": {
+      "color": "Graphite",
+      "category": "Audio",
+      "battery_hours": 30,
+      "water_resistance": "IPX4"
+    }
+  },
+  {
+    "sku": "SKU-ACC-045",
+    "name": "FastCharge USB-C Adapter",
+    "description": "65W GaN USB-C wall adapter that charges phones, tablets, and most laptops. Foldable prongs for travel.",
+    "price": 19.0,
+    "currency": "USD",
+    "stock": 310,
+    "attributes": {
+      "color": "White",
+      "category": "Accessories",
+      "wattage": 65
+    }
+  },
+  {
+    "sku": "SKU-HOM-330",
+    "name": "AuraGlow Smart Lamp",
+    "description": "Wi-Fi desk lamp with 16 million colors, tunable white, and app + voice-assistant control. Schedules and scenes supported.",
+    "price": 89.0,
+    "currency": "USD",
+    "stock": 58,
+    "attributes": {
+      "color": "Matte Black",
+      "category": "Home",
+      "connectivity": ["Wi-Fi", "Bluetooth"]
+    }
+  },
+  {
+    "sku": "SKU-BAG-072",
+    "name": "Trailhead 30L Backpack",
+    "description": "30-liter water-resistant hiking backpack with a padded laptop sleeve, hip belt, and hydration-bladder pocket.",
+    "price": 110.0,
+    "currency": "USD",
+    "stock": 24,
+    "attributes": {
+      "color": "Forest Green",
+      "category": "Outdoor",
+      "capacity_l": 30
+    }
+  },
+  {
+    "sku": "SKU-CAM-410",
+    "name": "ClearView 4K Webcam",
+    "description": "4K UHD webcam with autofocus, dual noise-cancelling mics, and a privacy shutter. Plug-and-play USB-C.",
+    "price": 79.0,
+    "currency": "USD",
+    "stock": 96,
+    "attributes": {
+      "color": "Space Gray",
+      "category": "Electronics",
+      "resolution": "4K"
+    }
+  }
+]

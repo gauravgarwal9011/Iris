@@ -111,8 +111,10 @@ calls `inspect_product_on_camera` to read a small label), then `search_products`
 
 1. **KB unit tests:** `cd agent && uv run tests/test_kb.py` — must print `OK`. *(Already passing.)*
    Or with pytest: `uv run pytest tests/`.
-2. **Agent console:** `uv run agent.py console` — mic-only loop; say an order ID out loud and confirm
-   `lookup_order` answers correctly (no video/avatar needed).
+2. **Agent console:** `uv run agent.py console` — mic loop; say an order ID out loud and confirm
+   `lookup_order` answers correctly (no video/avatar needed). **On WSL2 / headless / no-mic machines**
+   use `uv run agent.py console --text` to type to Iris instead (no audio device required), or
+   `uv run agent.py console --list-devices` to see if a mic is even visible.
 3. **Avatar smoke test:** run the worker + `npm run dev`, click **Start support call** → a Tavus face
    should appear within a couple of seconds and greet you as Iris. If it never joins, check
    `TAVUS_FACE_ID` and the named-agent dispatch in `web/app/api/connection-details/route.ts`.
@@ -125,6 +127,9 @@ calls `inspect_product_on_camera` to read a small label), then `search_products`
 
 - **Face is enough.** With just `TAVUS_FACE_ID` set, the agent uses a stock PAL already in
   `pipeline_mode: "echo"` + `transport_type: "livekit"`. Only run `tavus_pal.py` if you want a custom PAL.
+- **Console is voice-only.** `agent.py console` uses a mock room with no real participant, so the Tavus
+  avatar can't attach there — the agent detects console mode (`ctx.is_fake_job()`) and skips it by design.
+  The avatar appears only with a real room (`agent.py dev` + the web app).
 - **Named-agent dispatch.** `agent_name="support-agent"` disables auto-dispatch; the token's
   `RoomConfiguration` pulls the agent into each freshly-minted room. Missing that = no avatar.
 - **Small text.** Never read order IDs from the ambient (downsampled) stream — always route through the
