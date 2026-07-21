@@ -10,6 +10,7 @@ from livekit.agents import Agent, JobContext, RunContext, function_tool
 
 import kb
 import vision
+from cache import SearchCache
 
 logger = logging.getLogger("support-agent.assistant")
 
@@ -36,6 +37,8 @@ class SupportAgent(Agent):
     def __init__(self, ctx: JobContext) -> None:
         super().__init__(instructions=INSTRUCTIONS)
         self._ctx = ctx
+        # Three-tier cache (exact → normalized → semantic) in front of product search.
+        self._product_cache = SearchCache(namespace="products", ttl_seconds=600)
 
     # ---- Knowledge base -------------------------------------------------
 
@@ -69,8 +72,23 @@ class SupportAgent(Agent):
         Args:
             query: A description of the product, e.g. 'blue running shoe' or 'wireless earbuds'.
         """
+        cache = self._product_cache
+        # Tiers 0/1 — exact + normalized point lookups.
+        cached = await cache.get(query)
+        if cached is not None:
+            return {"matches": cached, "count": len(cached), "source": "cache"}
+        # Tier 2 — semantic (paraphrase) match, if embeddings are available.
+        vector = await cache.embed(query)
+        if vector is not None:
+            sem = await cache.get_semantic(vector)
+            if sem is not None:
+                results, cosine = sem
+                return {"matches": results, "count": len(results),
+                        "source": f"cache:semantic({cosine:.2f})"}
+        # Miss — run the real search and populate all tiers.
         matches = kb.search_products(query, limit=3)
-        return {"matches": matches, "count": len(matches)}
+        await cache.set(query, matches, query_vector=vector)
+        return {"matches": matches, "count": len(matches), "source": "kb"}
 
     # ---- Vision (on-demand, native resolution) --------------------------
 

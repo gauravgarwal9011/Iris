@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
+from google.genai import types
 from livekit import rtc
 from livekit.agents import ChatContext
 from livekit.agents.llm import ImageContent
@@ -27,7 +28,16 @@ _vision_llm: google.LLM | None = None
 def _llm() -> google.LLM:
     global _vision_llm
     if _vision_llm is None:
-        _vision_llm = google.LLM(model="gemini-2.5-flash")
+        # gemini-3.1-flash-lite is a GA model available to new users; the older
+        # gemini-2.5-flash was retired (404 "no longer available to new users").
+        # Keep thinking low so this on-demand OCR read stays ~1-2s and doesn't blow
+        # past the plugin's connection timeout — the fuller flash models spend
+        # 10-25s "thinking" on a high-detail frame and time the tool call out.
+        # (Gemini 3 uses thinking_level, not the older thinking_budget.)
+        _vision_llm = google.LLM(
+            model="gemini-3.1-flash-lite",
+            thinking_config=types.ThinkingConfig(thinking_level="low"),
+        )
     return _vision_llm
 
 
