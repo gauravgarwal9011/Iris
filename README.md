@@ -31,9 +31,10 @@ Customer browser (Next.js)          LiveKit Cloud room            Python agent w
 | `agent/agent.py` | Worker entrypoint: Gemini Live + Tavus + video sampler |
 | `agent/assistant.py` | `Agent` subclass + `@function_tool`s (KB + vision) |
 | `agent/kb.py` | Knowledge base over the mock data (pure, unit-tested) |
+| `agent/cache.py` | 3-tier cache (exact → normalized → semantic) in front of product search |
 | `agent/vision.py` | Track selection + native-res OCR / product reads |
 | `agent/tavus_pal.py` | Optional one-off script to create a custom LiveKit-echo PAL |
-| `agent/tests/test_kb.py` | KB unit tests (no LiveKit/network deps) |
+| `agent/tests/test_kb.py`, `test_cache.py` | KB + cache unit tests (no LiveKit/network deps) |
 | `data/orders.json`, `data/products.json` | Mock seed data |
 | `web/` | Next.js app: token route + room UI (avatar, controls, captions) |
 
@@ -107,10 +108,34 @@ OCRs just the ID (`ORD-10432`), then calls `lookup_order`. The status is spoken 
 **B. Product on camera.** The customer holds up a product. Gemini describes it from the live frames (or
 calls `inspect_product_on_camera` to read a small label), then `search_products` for price/stock.
 
+## Product search cache (3-tier)
+
+`search_products` sits behind a three-tier cache ([agent/cache.py](agent/cache.py)) so repeated and
+reworded questions become instant hits — the tiered design used for larger RAG search caches, adapted to
+run locally:
+
+| Tier | Catches | How |
+| --- | --- | --- |
+| **0 — exact** | the identical query | MD5 of the lowercased, stripped query |
+| **1 — normalized** | phrasing variants (`"wireless earbuds"` ≈ `"the earbuds, wireless"`) | MD5 of a stop-word-stripped, stemmed, token-sorted form |
+| **2 — semantic** | paraphrases with no shared words (`"noise cancelling headphones"` ≈ `"wireless earbuds"`) | cosine similarity over Google `text-embedding-004` embeddings |
+
+- Tiers 0/1 are in-process point lookups with a TTL. Tier 2 keeps a small vector list and, on a hit,
+  resolves the answer from the Tier 0/1 row — the vector record is just a **pointer** (stores the
+  embedding + the exact key), so answers are never duplicated. Dead pointers are cleaned up on read.
+- **Each tier degrades independently.** No `GOOGLE_API_KEY` (or missing SDK / a network error) ⇒ Tier 2
+  quietly disables and Tiers 0/1 keep working. Importing the module never needs a key — the embedding
+  client is built lazily on first use.
+- The tool result carries a `source` field — `cache`, `cache:semantic(0.94)`, or `kb` — so you can see
+  which tier answered.
+- **Config** lives in `SupportAgent.__init__`: `SearchCache(namespace="products", ttl_seconds=600)`.
+  Pass `enable_semantic=False` to skip embeddings entirely. Backends are swappable — point Tiers 0/1 at
+  Redis and Tier 2 at a real vector index to make it durable and multi-worker without changing the API.
+
 ## Verification / testing
 
-1. **KB unit tests:** `cd agent && uv run tests/test_kb.py` — must print `OK`. *(Already passing.)*
-   Or with pytest: `uv run pytest tests/`.
+1. **Unit tests:** `cd agent && uv run tests/test_kb.py && uv run tests/test_cache.py` — both must
+   print `OK`. *(Already passing.)* Or run everything with pytest: `uv run pytest tests/`.
 2. **Agent console:** `uv run agent.py console` — mic loop; say an order ID out loud and confirm
    `lookup_order` answers correctly (no video/avatar needed). **On WSL2 / headless / no-mic machines**
    use `uv run agent.py console --text` to type to Iris instead (no audio device required), or
